@@ -131,6 +131,9 @@ The recovery image must stay exactly `0x2700000` (40,894,464 B) and keep a valid
 AVB footer, otherwise the phone bootloops — see
 [docs/avb-bootloop.md](docs/avb-bootloop.md).
 
+Do **not** install the Magisk v21 zip from TWRP: that bootloops this device.
+Root is only done by flashing a Magisk-31.1-patched `boot.img` over BROM.
+
 ## Repo layout
 
 ```

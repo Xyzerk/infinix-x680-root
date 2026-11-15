@@ -51,10 +51,14 @@ The working route is Magisk's own repack output: when the **full 32 MB
 so the signature stays valid and only the content hash differs (continuable).
 `./x680.py build-boot-avb` checks exactly that before flashing.
 
-## Magisk v21 flashable zip through TWRP
+## Magisk v21 flashable zip in TWRP → bootloop
 
-This worked, but Magisk 31 ships **APK-only** (no zip) and root is now done by
-patching `boot` in Android, so the v21 zip/uninstaller are not part of the pack.
+Installing `Magisk-v21.0.zip` from TWRP bootloops this phone: the zip patches
+`boot` from inside recovery and the result does not get past LK. Recovery meant
+writing the stock `boot.img` back over BROM (TWRP has no USB, so the way out is
+BROM, not adb). Magisk 31 ships **APK-only** (no zip) and patches the full 32 MB
+`boot.img` in Android, which is the route that works — the zip and uninstaller
+are therefore not in the pack.
 
 ## `para` experiments
 
