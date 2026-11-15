@@ -34,14 +34,25 @@ All hashes are also in [`SHA256SUMS`](SHA256SUMS). The original `expdb` boot log
 is not committed (it carries the device serial); the diagnostic excerpt is in
 [`docs/expdb-bootloop.txt`](docs/expdb-bootloop.txt).
 
-The **stock 2022 ROM** (~2.9 GB) is *not* committed — download and extract it to
-`firmware/<pack>/`:
+The **stock 2022 ROM** (~2.9 GB extracted) is *not* committed — download and
+extract it to `firmware/<pack>/`:
 
 ```
-./download_x680.sh phase2
+./download_x680.sh phase2                  # primary link, falls back to the mirror
+./download_x680.sh mirror                  # mirror only
+python3 tools/fetch_firmware.py --check    # report what each link serves
 ```
 
-`firmware/` and `logs/` are git-ignored.
+Both links serve the same 2022 firmware, as different archives:
+
+| Source | Archive | Size (bytes) | Link |
+|---|---|---|---|
+| primary | `[Hovatek] Infinix Hot 9 Play (X680-H6116DE-QGo-OP-200521V290).7z` | 1,439,208,623 | <https://mega.nz/file/8hx1hDjJ#Rk5CWV3qX_gE_Ryb79hJsUjF4lvQeS2ggQJ38e7pXIo> |
+| mirror | `X680-H6116DE-QGo-OP-220822V461.zip` | 1,810,431,708 | <https://mega.nz/file/WLwBWCYC#t6Zya72cCKNZhgjK0YqAngeqKL65S-ZuX7fZo0srK_Q> |
+
+Both extract to `firmware/X680-H6116DE-QGo-OP-220822V461/` (`boot.img`,
+`recovery.img`, `vbmeta.img`, `super.img`, `MT6761_Android_scatter.txt`, …).
+`firmware/`, `logs/`, `build/` and `keys/` are git-ignored.
 
 ## Root with Magisk 31.1
 

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Fetch the X680 rooting files that are not committed to this repo.
 #
-#   ./download_x680.sh phase1   Magisk v31.1 APK        -> images/
-#   ./download_x680.sh phase2   stock 2022 ROM (2.9 GB) -> firmware/
-#   ./download_x680.sh          both
+#   ./download_x680.sh phase1        Magisk v31.1 APK        -> images/
+#   ./download_x680.sh phase2        stock 2022 ROM          -> firmware/
+#   ./download_x680.sh mirror        stock 2022 ROM from the mirror only
+#   ./download_x680.sh               both phases (primary link, then mirror)
 set -u
 cd "$(dirname "$0")" || exit 1
 
@@ -24,26 +25,34 @@ verify() {  # file sha256
 phase1() {
   mkdir -p images
   echo "=== Magisk v31.1 (APK-only release) ==="
+  if [ -f images/Magisk-v31.1.apk ] && verify images/Magisk-v31.1.apk "$MAGISK_SHA"; then
+    return 0
+  fi
   curl -fL --retry 3 -C - -o images/Magisk-v31.1.apk "$MAGISK_URL" \
     && verify images/Magisk-v31.1.apk "$MAGISK_SHA"
 }
 
-phase2() {
-  echo "=== Stock ROM X680-H6116DE-QGo-OP-220822V461 (Mega, ~1.4 GB archive) ==="
-  python3 tools/fetch_firmware.py || { echo "FAIL firmware download"; return 1; }
-  archive=$(find firmware -maxdepth 1 -name '*.7z' | head -1)
-  [ -n "$archive" ] || { echo "no .7z found in firmware/"; return 1; }
+extract() {  # archive
+  local archive=$1
+  command -v 7z >/dev/null || { echo "7z not installed - extract $archive into firmware/ manually"; return 1; }
   echo "=== extracting $archive ==="
-  if command -v 7z >/dev/null; then
-    7z x -y -ofirmware "$archive" && echo "extracted into firmware/"
-  else
-    echo "7z not installed - extract $archive into firmware/ manually"
-  fi
+  7z x -y -ofirmware "$archive" && echo "extracted into firmware/"
+}
+
+phase2() {  # source: auto|primary|mirror
+  local source=${1:-auto}
+  echo "=== Stock ROM X680-H6116DE-QGo-OP-220822V461 (Mega, $source) ==="
+  python3 tools/fetch_firmware.py --source "$source" || { echo "FAIL firmware download"; return 1; }
+  local archive
+  archive=$(find firmware -maxdepth 1 -type f \( -name '*.7z' -o -name '*.zip' \) | head -1)
+  [ -n "$archive" ] || { echo "no archive found in firmware/"; return 1; }
+  extract "$archive"
 }
 
 case "${1:-all}" in
   phase1) phase1 ;;
-  phase2) phase2 ;;
-  all) phase1; phase2 ;;
-  *) echo "usage: $0 [phase1|phase2]" >&2; exit 1 ;;
+  phase2) phase2 auto ;;
+  mirror) phase2 mirror ;;
+  all) phase1; phase2 auto ;;
+  *) echo "usage: $0 [phase1|phase2|mirror]" >&2; exit 1 ;;
 esac
