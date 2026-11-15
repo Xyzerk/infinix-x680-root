@@ -16,8 +16,12 @@ Wraps a user-local mtkclient install (no root required) and adds:
   The default recovery image is images/twrp_X680_touch_2022_avb.img (verified
   display + touch on the retail phone).  The ROM's flash_recovery service
   (/system/bin/install-recovery.sh) rebuilds stock recovery from 'boot' on
-  every Android boot, so boot straight into recovery after flashing, or
-  Magisk-patch boot (the rebuilt boot sha1 then makes the restore fail).
+  every Android boot, so boot straight into recovery after flashing.
+
+  Root is done through the boot partition instead: patch the stock
+  firmware/boot.img with the Magisk v31.1 APK in the app, frame the result
+  (build-boot-avb) and flash it (flash-boot-magisk).  stock/boot_magisk31_avb.img
+  is that image, dumped from the running rooted phone and AVB-framed.
 
 Run './x680.py help' for the command list.
 
@@ -84,6 +88,10 @@ BOOT_SIZE = 0x2000000       # from the GPT
 PARA_ORIG = os.path.join(STOCK, "para.img")
 PARA_CLEAR = os.path.join(STOCK, "para_cleared.img")
 LK_ORIG = os.path.join(STOCK, "lk.img")
+# Magisk v31.1 (APK-only release) and the boot image it patched, already
+# AVB-framed to the exact boot partition size and verified booting.
+MAGISK_APK = os.path.join(IMAGES, "Magisk-v31.1.apk")
+BOOT_MAGISK = os.path.join(STOCK, "boot_magisk31_avb.img")
 
 MTK_VID = "0e8d:0003"   # boot ROM (exploitable)
 PRELOADER = "0e8d:2000"  # preloader (refuses unsigned DA)
@@ -329,6 +337,8 @@ def cmd_status(_):
     for label, p in (("recovery (verified)", TWRP_CURRENT),
                      ("recovery (build output)", TWRP_BUILD_AVB),
                      ("recovery (raw build)", TWRP_2022_RAW),
+                     ("boot (magisk+AVB)", BOOT_MAGISK),
+                     ("magisk apk", MAGISK_APK),
                      ("avb key", AVB_KEY),
                      ("para (original)", PARA_ORIG),
                      ("para (cleared)", PARA_CLEAR),
@@ -590,6 +600,103 @@ def cmd_repair_boot(a):
     run_mtk(["multi", f"w boot {img};reset"], "write-boot")
 
 
+def _has_avb_footer(path):
+    with open(path, "rb") as f:
+        f.seek(-64, os.SEEK_END)
+        return f.read(4) == b"AVBf"
+
+
+def cmd_build_boot_avb(a):
+    """Check/frame a Magisk-patched boot image for the `boot` partition.
+
+    Magisk preserves the original AVB vbmeta block and footer when it repacks a
+    partition dump, so its output is already flashable: LK sees a valid OEM
+    signature and only a content-hash mismatch, which is continuable.  Framing
+    is therefore only needed for images that lost their footer (e.g. a boot
+    image rebuilt from a trimmed payload).
+    """
+    step("Preparing a Magisk-patched boot image for the boot partition")
+    src = need(getattr(a, "image", None) or os.path.join(BUILD, "magisk_patched.img"))
+    os.makedirs(BUILD, exist_ok=True)
+    out = os.path.join(BUILD, "boot_magisk_avb.img")
+    shutil.copyfile(src, out)
+    size = os.path.getsize(out)
+
+    if _has_avb_footer(out) and size == BOOT_SIZE:
+        ok("already AVB-framed at the exact boot partition size")
+        say("  keeping the OEM vbmeta block Magisk preserved - only the image")
+        say("  hash differs, which LK treats as a continuable error")
+    elif _has_avb_footer(out):
+        err(f"{os.path.basename(src)} carries an AVB footer but is {size} bytes, "
+            f"not {BOOT_SIZE} (0x{BOOT_SIZE:x})")
+        say("  patch the full partition dump (32 MB boot.img) so Magisk keeps")
+        say("  the footer at the partition end")
+        sys.exit(1)
+    else:
+        _ensure_avb_key()
+        if size >= BOOT_SIZE:
+            err(f"{os.path.basename(src)} is {size} bytes and has no AVB footer")
+            sys.exit(1)
+        sal = sha256(out)
+        rc = subprocess.run([
+            sys.executable, AVBTOOL, "add_hash_footer",
+            "--image", out,
+            "--partition_size", hex(BOOT_SIZE),
+            "--partition_name", "boot",
+            "--key", AVB_KEY,
+            "--algorithm", "SHA256_RSA2048",
+            "--rollback_index", "0",
+            "--salt", sal,
+        ]).returncode
+        if rc != 0:
+            err("avbtool add_hash_footer failed")
+            sys.exit(1)
+        size = os.path.getsize(out)
+        if size != BOOT_SIZE:
+            err(f"unexpected size {size} (want {BOOT_SIZE})")
+            sys.exit(1)
+
+    step("Result")
+    say(f"  {out}")
+    say(f"  size   {human(size)}  sha256 {sha256(out)}")
+    subprocess.run([sys.executable, AVBTOOL, "info_image", "--image", out])
+    say("\n  Next: ./x680.py flash-boot-magisk --image " + out)
+
+
+def cmd_flash_boot_magisk(a):
+    """Write the Magisk-patched boot image over BROM and read it back."""
+    img = getattr(a, "image", None) or BOOT_MAGISK
+    need(img)
+    size = os.path.getsize(img)
+    if size != BOOT_SIZE:
+        err(f"{os.path.basename(img)} is {size} bytes, but the boot partition "
+            f"is exactly {BOOT_SIZE} (0x{BOOT_SIZE:x})")
+        sys.exit(1)
+    if not _has_avb_footer(img):
+        err(f"{os.path.basename(img)} has no AVB footer - LK will refuse it "
+            "(frame it with ./x680.py build-boot-avb)")
+        sys.exit(1)
+    step(f"Writing boot <- {os.path.basename(img)} (Magisk-patched)")
+    say(f"  size {human(size)}  sha256 {sha256(img)}")
+    tmp = os.path.join(LOGS, "verify")
+    os.makedirs(tmp, exist_ok=True)
+    rb = os.path.join(tmp, "boot_rb.img")
+    if os.path.exists(rb):
+        os.remove(rb)
+    run_mtk(["multi", f"w boot {img};r boot {rb};reset"], "write-boot-magisk",
+            timeout=900)
+    if os.path.exists(rb):
+        a_, b_ = sha256(rb), sha256(img)
+        if a_ == b_:
+            ok(f"boot read back and matches ({a_[:16]})")
+        else:
+            warn(f"boot read back differs\n       device {a_[:16]}\n       local  {b_[:16]}")
+    else:
+        warn("no readback - cannot confirm the write; check the log above")
+    say("\n  Unplug the cable, then power the phone on. Magisk must show "
+        "31.1 installed.")
+
+
 def cmd_dump_expdb(a):
     step("Dumping expdb (boot/panic log)")
     out = a.image or os.path.join(STOCK, "expdb_full.img")
@@ -745,6 +852,10 @@ COMMANDS = {
     "erase-recovery":   (cmd_erase_recovery, "format the recovery partition"),
     "fix":              (cmd_fix, "clear para + write the verified TWRP recovery"),
     "repair-boot":      (cmd_repair_boot, "rewrite boot from the stock firmware boot.img"),
+    "build-boot-avb":   (cmd_build_boot_avb,
+                         "frame a Magisk-patched boot.img for the boot partition"),
+    "flash-boot-magisk": (cmd_flash_boot_magisk,
+                          "write the Magisk-patched boot image (BROM) + read back"),
     "verify":           (cmd_verify, "read back and compare recovery/para"),
     "dump-expdb":       (cmd_dump_expdb, "read the expdb boot/panic log"),
     "log-lk":           (cmd_log_lk, "summarise the last LK boot in expdb"),

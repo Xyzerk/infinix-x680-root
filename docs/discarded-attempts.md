@@ -38,11 +38,23 @@ was swapped into the ramdisk (`init.recovery.mt6761.usb-fix.rc` +
 still did not enumerate at all — no `adb`, no MTP, no `/tmp/recovery.log`
 retrieval. **Discarded**; touch/display verification was done by hand instead.
 
-## Magisk 31.1 boot-image patch
+## Trimmed / unframed Magisk-patched boot images
 
-`magisk_patched-31100_lL5wn.img` / `boot_magisk31_avb.img` (2026-11-15) did not
-boot; the phone was recovered by writing the stock `boot.img` back over BROM.
-The working root path is TWRP + `Magisk-v21.0.zip`.
+A patched boot image whose AVB footer was stripped (or that was rebuilt from a
+trimmed payload) makes LK reject the `boot` chain: `boot` is a chained AVB
+partition (key sha1 `9d808b09…`) and the footer has to sit at the end of the
+32 MB partition. Bootloop, then stock `boot.img` written back over BROM to
+recover.
+
+The working route is Magisk's own repack output: when the **full 32 MB
+`boot.img`** is patched, Magisk keeps the stock vbmeta block and footer in place,
+so the signature stays valid and only the content hash differs (continuable).
+`./x680.py build-boot-avb` checks exactly that before flashing.
+
+## Magisk v21 flashable zip through TWRP
+
+This worked, but Magisk 31 ships **APK-only** (no zip) and root is now done by
+patching `boot` in Android, so the v21 zip/uninstaller are not part of the pack.
 
 ## `para` experiments
 

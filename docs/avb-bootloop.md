@@ -71,6 +71,19 @@ partition end. It is signed with a locally generated key
 `flash-recovery-avb` also restores the stock `lk` and writes `para_cleared.img`,
 removing stale `bootonce-bootloader` variables.
 
+## `boot` is chained too — but Magisk keeps the OEM footer
+
+The same top-level vbmeta chains `boot` (rollback slot 3, key sha1
+`9d808b09…`). A Magisk-patched boot image is fine because Magisk preserves the
+stock vbmeta block and footer: the signature still verifies against the OEM key,
+only the hash descriptor no longer matches the payload. That is
+`ERROR_VERIFICATION` → continuable → boots with `boot state: orange`.
+
+Removing that footer (trimmed rebuild, `avbtool erase_footer` without re-adding)
+turns it into fatal `ERROR_INVALID_METADATA` and the phone bootloops. For boot
+images that genuinely lack a footer, `./x680.py build-boot-avb` adds one signed
+with the local key (also a continuable key mismatch).
+
 ## Diagnosing a loop
 
 `expdb` holds the preloader + ATF logs and the previous kernel pstore:

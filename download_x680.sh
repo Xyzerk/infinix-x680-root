@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
 # Fetch the X680 rooting files that are not committed to this repo.
 #
-#   ./download_x680.sh phase1   Magisk v21.0 + uninstaller -> images/
-#   ./download_x680.sh phase2   stock 2022 ROM (2.9 GB)   -> firmware/
+#   ./download_x680.sh phase1   Magisk v31.1 APK        -> images/
+#   ./download_x680.sh phase2   stock 2022 ROM (2.9 GB) -> firmware/
 #   ./download_x680.sh          both
 set -u
 cd "$(dirname "$0")" || exit 1
 
-MAGISK_BASE="https://github.com/topjohnwu/Magisk/releases/download/v21.0"
-MAGISK_SHA="7a207fe1e7d7a28fffe7df5b8ff45ad188e22f6832b2035106c1fc38745aa792"
-UNINST_SHA="7938ef76b74b65393b502374020a72ed5eb36c6747c080d9c93cd77c21872a4a"
+MAGISK_URL="https://github.com/topjohnwu/Magisk/releases/download/v31.1/Magisk-v31.1.apk"
+MAGISK_SHA="89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7"
 
 verify() {  # file sha256
   got=$(sha256sum "$1" | cut -d' ' -f1)
@@ -24,13 +23,9 @@ verify() {  # file sha256
 
 phase1() {
   mkdir -p images
-  echo "=== Magisk v21.0 ==="
-  curl -fL --retry 3 -C - -o images/Magisk-v21.0.zip \
-    "$MAGISK_BASE/Magisk-v21.0.zip" && verify images/Magisk-v21.0.zip "$MAGISK_SHA"
-  echo "=== Magisk uninstaller ==="
-  curl -fL --retry 3 -C - -o images/Magisk-uninstaller-20201003.zip \
-    "$MAGISK_BASE/Magisk-uninstaller-20201003.zip" \
-    && verify images/Magisk-uninstaller-20201003.zip "$UNINST_SHA"
+  echo "=== Magisk v31.1 (APK-only release) ==="
+  curl -fL --retry 3 -C - -o images/Magisk-v31.1.apk "$MAGISK_URL" \
+    && verify images/Magisk-v31.1.apk "$MAGISK_SHA"
 }
 
 phase2() {

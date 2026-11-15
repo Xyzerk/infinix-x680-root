@@ -8,7 +8,7 @@ Firmware the pack was verified on: `X680-H6116DE-QGo-OP-220822V461`
 | Partition | Size | sha256 / notes |
 |---|---|---|
 | `recovery` | `0x2700000` = 40,894,464 | stock 2022 `recovery.img` sha256 `d8636dd8d806b861298ba736c7f63179f4ac6c1f141609a2069243b4b1970a82`, sha1 `1bb3dd36…` — what the ROM restores over TWRP |
-| `boot` | `0x2000000` = 33,554,432 | stock 2022 `boot.img` sha256 `b0d16ec1a5ffb5878680192a1646b8789060df0530944f0066cfa93461250acd`, sha1 `23639e37…` — `--source` of the ROM's boot→recovery patch |
+| `boot` | `0x2000000` = 33,554,432 | stock 2022 `boot.img` sha256 `b0d16ec1a5ffb5878680192a1646b8789060df0530944f0066cfa93461250acd`, sha1 `23639e37…` — `--source` of the ROM's boot→recovery patch; chained in vbmeta (key sha1 `9d808b09…`) |
 | `lk` | 1,048,576 | `4deca88c…` — rollback source |
 | `vbmeta` | 8,388,608 | declares the chained `recovery` partition |
 | `para` | 524,288 | MTK env + Android BCB command at offset 0 |
@@ -16,6 +16,33 @@ Firmware the pack was verified on: `X680-H6116DE-QGo-OP-220822V461`
 
 `boot-adb.img` in the stock pack is signed with the vbmeta key, not the boot
 chain key, so it cannot replace `boot.img` on this device.
+
+## Root: Magisk 31.1 on the boot partition
+
+`stock/boot_magisk31_avb.img` (sha256 `963df4bf…`, 33,554,432 B) is the exact
+`boot` partition dumped from the rooted phone (`/dev/block/by-name/boot`), so it
+is the proven artifact rather than a rebuild.
+
+How it was produced: Magisk v31.1 (versionCode 31100) patched the **full 32 MB**
+stock `boot.img` (Install → Select and Patch a File). Magisk's repack then:
+
+- writes the patched ramdisk/kernel (original image size 10,076,160 instead of
+  the stock 10,004,480),
+- keeps the stock vbmeta block byte-for-byte (sha256 `d167e19e…`, signed by the
+  OEM boot key `9d808b09…`), only moving it to the new offset,
+- pads back to the partition size and rewrites the footer.
+
+LK therefore sees a valid OEM signature over stale content: the failure is
+`ERROR_VERIFICATION` (hash mismatch), which is continuable because
+`img_auth_required == 0`, so the phone boots with `boot state: orange`.
+
+Checks on a rooted phone:
+
+```
+adb shell su -c id        # uid=0(root) ... context=u:r:magisk:s0
+adb shell magisk -v       # 31.1:MAGISK:R
+adb shell magisk -V       # 31100
+```
 
 ## Why TWRP turns back into stock recovery
 
