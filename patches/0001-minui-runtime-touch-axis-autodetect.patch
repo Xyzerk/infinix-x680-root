@@ -1,0 +1,150 @@
+diff --git a/minuitwrp/events.cpp b/minuitwrp/events.cpp
+index 69d727e..befd082 100755
+--- a/minuitwrp/events.cpp
++++ b/minuitwrp/events.cpp
+@@ -100,6 +100,9 @@ struct ev {
+ 
+     int ignored;
+ 
++    /* -1 = not computed yet, 0 = no swap, 1 = swap X and Y */
++    int swap_xy;
++
+     struct position p, mt_p;
+     int down;
+ };
+@@ -186,6 +189,7 @@ static int vk_init(struct ev *e)
+     int i;
+ 
+     e->vk_count = 0;
++    e->swap_xy = -1;
+ 
+     len = strlen(vk_path);
+     len = ioctl(e->fd->fd, EVIOCGNAME(sizeof(e->deviceName)), e->deviceName);
+@@ -272,6 +276,11 @@ static int vk_init(struct ev *e)
+     printf("EV: MT minX: %d  maxX: %d  minY: %d  maxY: %d\n", e->mt_p.xi.minimum, e->mt_p.xi.maximum, e->mt_p.yi.minimum, e->mt_p.yi.maximum);
+ #endif
+ 
++    LOGI("minui: input device \"%s\": ABS X %d..%d Y %d..%d, MT X %d..%d Y %d..%d\n",
++         e->deviceName,
++         e->p.xi.minimum, e->p.xi.maximum, e->p.yi.minimum, e->p.yi.maximum,
++         e->mt_p.xi.minimum, e->mt_p.xi.maximum, e->mt_p.yi.minimum, e->mt_p.yi.maximum);
++
+     e->vks = (virtualkey *)malloc(sizeof(*e->vks) * e->vk_count);
+ 
+     for (i = 0; i < e->vk_count; ++i) {
+@@ -400,7 +409,41 @@ void ev_exit(void)
+     return (screen_pos >= 0 && screen_pos < screen_size);
+ }*/
+ 
+-static int vk_tp_to_screen(struct position *p, int *x, int *y)
++/* Some panels (notably MTK TDDI parts) report touch coordinates in the
++ * display's native orientation while the framebuffer is in the other
++ * orientation. Detect that mismatch and swap the axes at runtime instead of
++ * requiring a per-device RECOVERY_TOUCHSCREEN_SWAP_XY build flag. */
++static int vk_auto_swap_xy(struct ev *e)
++{
++    int tx = e->mt_p.xi.maximum - e->mt_p.xi.minimum;
++    int ty = e->mt_p.yi.maximum - e->mt_p.yi.minimum;
++
++    if (tx <= 0 || ty <= 0)
++    {
++        tx = e->p.xi.maximum - e->p.xi.minimum;
++        ty = e->p.yi.maximum - e->p.yi.minimum;
++    }
++
++    if (tx <= 0 || ty <= 0)
++        return 0;
++
++    int fb_width = gr_fb_width();
++    int fb_height = gr_fb_height();
++
++    if (fb_width <= 0 || fb_height <= 0 || fb_width == fb_height)
++        return 0;
++
++    int swap = (tx > ty) != (fb_width > fb_height);
++
++    if (swap)
++        LOGI("minui: \"%s\" reports %s touch coordinates but the framebuffer is %s (%dx%d), swapping X/Y\n",
++             e->deviceName, tx > ty ? "landscape" : "portrait",
++             fb_width > fb_height ? "landscape" : "portrait", fb_width, fb_height);
++
++    return swap;
++}
++
++static int vk_tp_to_screen(struct position *p, int swap_xy, int *x, int *y)
+ {
+     if (p->xi.minimum == p->xi.maximum || p->yi.minimum == p->yi.maximum)
+     {
+@@ -414,14 +457,16 @@ static int vk_tp_to_screen(struct position *p, int *x, int *y)
+     printf("EV: p->x=%d  x-range=%d,%d  fb-width=%d\n", p->x, p->xi.minimum, p->xi.maximum, gr_fb_width());
+ #endif
+ 
+-#ifndef RECOVERY_TOUCHSCREEN_SWAP_XY
+     int fb_width = gr_fb_width();
+     int fb_height = gr_fb_height();
+-#else
+-    // We need to swap the scaling sizes, too
+-    int fb_width = gr_fb_height();
+-    int fb_height = gr_fb_width();
+-#endif
++
++    if (swap_xy)
++    {
++        // We need to swap the scaling sizes, too
++        int tmp = fb_width;
++        fb_width = fb_height;
++        fb_height = tmp;
++    }
+ 
+     *x = (p->x - p->xi.minimum) * (fb_width - 1) / (p->xi.maximum - p->xi.minimum);
+     *y = (p->y - p->yi.minimum) * (fb_height - 1) / (p->yi.maximum - p->yi.minimum);
+@@ -451,6 +496,17 @@ static int vk_modify(struct ev *e, struct input_event *ev)
+     // This is used to ditch useless event handlers, like an accelerometer
+     if (e->ignored)     return 1;
+ 
++    // Work out once the framebuffer is up whether the touch axes have to be
++    // swapped to match the screen orientation
++    if (e->swap_xy < 0)
++        e->swap_xy = vk_auto_swap_xy(e);
++
++#ifdef RECOVERY_TOUCHSCREEN_SWAP_XY
++    int swap_xy = 1;
++#else
++    int swap_xy = e->swap_xy;
++#endif
++
+     if (ev->type == EV_REL && ev->code == REL_Z)
+     {
+         // This appears to be an accelerometer or another strange input device. It's not the touchscreen.
+@@ -688,11 +744,11 @@ static int vk_modify(struct ev *e, struct input_event *ev)
+     // Retrieve where the x,y position is
+     if (e->p.synced & 0x03)
+     {
+-        vk_tp_to_screen(&e->p, &x, &y);
++        vk_tp_to_screen(&e->p, swap_xy, &x, &y);
+     }
+     else if (e->mt_p.synced & 0x03)
+     {
+-        vk_tp_to_screen(&e->mt_p, &x, &y);
++        vk_tp_to_screen(&e->mt_p, swap_xy, &x, &y);
+     }
+     else
+     {
+@@ -700,11 +756,12 @@ static int vk_modify(struct ev *e, struct input_event *ev)
+         return 1;
+     }
+ 
+-#ifdef RECOVERY_TOUCHSCREEN_SWAP_XY
+-    x ^= y;
+-    y ^= x;
+-    x ^= y;
+-#endif
++    if (swap_xy)
++    {
++        x ^= y;
++        y ^= x;
++        x ^= y;
++    }
+ #ifdef RECOVERY_TOUCHSCREEN_FLIP_X
+     x = gr_fb_width() - x;
+ #endif

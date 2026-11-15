@@ -1,0 +1,37 @@
+# expdb excerpt: bootloop caused by the `recovery` AVB chain
+
+Extracted from the phone's `expdb` partition (20,971,520 B) after the bootloops
+of 2026-11-14. The binary dump itself is not committed — it carries the device
+serial — reproduce it with `./x680.py boot-diag`. This is the LK record of one
+of the 19 failed boots; all of them contain the same block.
+
+```
+[4]   [WDT]  mtk_wdt_mode LK config  mode value=5d
+[4]   [WDT]  mtk_wdt_mode_config LK  mode value=10, tmp:22000010
+[4]   [WDT]  wdt init
+[5]   [WDT]  mtk_wdt_mode LK config  mode value=10
+[5]   [WDT]  mtk_wdt_mode_config LK  mode value=5d, tmp:2200005d
+[5]   [PROFILE] ::: lvl(2) WDT Init takes 1 ms
+[401] [WDT] WDT get boot reason is 4 from pre-loader
+[826] [PROFILE] ::: lvl(1) platform_init takes 819 ms
+[832] [avb] img_auth_required = 0
+[836] avb_footer.c[836] : ERROR: Footer magic is incorrect.
+[837] avb_vbmeta_image.c[837] : ERROR: Magic is incorrect.
+[837] avb_slot_verify.c[837] : 744: ERROR: recovery: Error verifying vbmeta image: invalid vbmeta header
+[837] [avb] boot/recovery vfy time = 6 ms
+[837] [avb] avb_ret = 0
+[837] [avb] ret = 2
+[838] boot state: orange
+[5845] [PROFILE] ::: lvl(1) load boot image takes 5018 ms
+[5845] panic (caller 0x48024973): ASSERT at (platform/common/boot/boot_info.c:401): g_boot_info.img_loaded
+```
+
+The ATF log of the same boot shows the hardware watchdog firing after the
+panic (~16 s), i.e. the kernel never started:
+
+```
+[ATF](0)[15.948364]INFO:    [RGU-ATF]   HW_WDT
+[pmic_check_rst] Cold Reset
+```
+
+See [avb-bootloop.md](avb-bootloop.md) for the full analysis.

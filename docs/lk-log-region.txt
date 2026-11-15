@@ -1,0 +1,221 @@
+: 0x47ff8000,reserved_size: 0x8000
+[53] mblock_reserve dbg[2]: 1, 1, 1, 1
+[53] mblock[3].start: 0x48400000, sz: 0x700000, limit: 0x80000000, max_addr: 0x48000000, target: 2, reserved_addr: 0x48af8000,reserved_size: 0x8000
+[53] mblock_reserve dbg[3]: 1, 1, 1, 1
+[53] mblock[4].start: 0x50b00000, sz: 0x1f500000, limit: 0x80000000, max_addr: 0x48b00000, target: 3, reserved_addr: 0x6fff8000,reserved_size: 0x8000
+[53] mblock_reserve dbg[4]: 1, 1, 1, 1
+[53] mblock[5].start: 0x72a00000, sz: 0xd4b0000, limit: 0x80000000, max_addr: 0x70000000, target: 4, reserved_addr: 0x7fea8000,reserved_size: 0x8000
+[53] mblock_reserve dbg[5]: 1, 1, 1, 1
+[53] mblock[6].start: 0x7ffb0000, sz: 0xf000, limit: 0x80000000, max_addr: 0x7feb0000, target: 5, reserved_addr: 0x7ffb0000,reserved_size: 0x8000
+[54] mblock_reserve dbg[6]: 1, 1, 1, 1
+[54] skip this mblock start=80000000 sz=3fe00000 limit=80000000 end=80000000
+[54] skip this mblock start=bfe20000 sz=1df000 limit=80000000 end=80000000
+[54] mblock_reserve: 7ffb0000 - 7ffb8000 from mblock 6
+[54] tkv g_tkv_base =0x7ffb0000 g_boot_arg->tkv_base=0x7ffb0000
+[54] tkv init
+[54]  tkv io->size=1048576
+[54] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[54] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[55] [PROFILE] mmc read 64 blks in 1 ms: 32000KB/s
+[55] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[55] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[55] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[55] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[55] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[56] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[56] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[56] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[56] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[56] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[56] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[56] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[56] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[57] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[57] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[57] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[57] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[57] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[57] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[57] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[57] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[57] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[58] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[58] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[58] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[58] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[58] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[58] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[58] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[58] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[58] tkv base =ro.product.board=Infinix-X680
+[58] tkv ret=0
+[59] [PROFILE] mmc read 24 blks in 1 ms: 12000KB/s
+[59] [SEC_POLICY] sboot_state = 0x1
+[59] [SEC_POLICY] lock_state = 0x3
+[59] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[59] 
+=========================================
+[59] [LK_BOOT] lk magic number : 0x58881688
+[59] [LK_BOOT] lk name         : lk
+[59] [LK_BOOT] lk size         : 769556
+[59] =========================================
+[59] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[59] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[59] 
+=========================================
+[59] [LK_BOOT] lk magic number : 0x58881688
+[59] [LK_BOOT] lk name         : cert1
+[60] [LK_BOOT] lk size         : 1709
+[60] =========================================
+[60] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[60] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[60] 
+=========================================
+[60] [LK_BOOT] lk magic number : 0x58881688
+[60] [LK_BOOT] lk name         : cert2
+[60] [LK_BOOT] lk size         : 957
+[60] =========================================
+[60] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[60] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[60] 
+=========================================
+[60] [LK_BOOT] lk magic number : 0x58881688
+[60] [LK_BOOT] lk name         : lk_main_dtb
+[60] [LK_BOOT] lk size         : 104662
+[60] =========================================
+[60] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[62] [PROFILE] mmc read 203 blks in 1 ms: 101500KB/s
+[62] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[62] load_lk_dtb(): load lk_main_dtb dtb_img_size=104662
+[62] [PROFILE] ::: lvl(3) load_lk_dtb takes 4 ms
+[62] [SEC_POLICY] reached the end, use default policy
+[62] [PROFILE] mmc read 24 blks in 0 ms: 8KB/s
+[62] [SEC_POLICY] sboot_state = 0x1
+[62] [SEC_POLICY] lock_state = 0x3
+[63] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[64] [PROFILE] mmc read 126 blks in 1 ms: 63000KB/s
+[64] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[64] pin163 = 1, pin164 = 0
+[64] Error: PCB_ID: Unknown, dtb idx = 2
+[64] Error: dtbo_entry_idx 1 >= num_of_dtbo 1.
+[64] Set dtbo_entry_idx to 0 for error handling!
+[64] [PROFILE] ::: lvl(3) load_dtbo_buffer takes 2 ms
+[64] dtbo_size : 64954
+[74] [PROFILE] ::: lvl(3) dtb_overlay takes 10 ms
+[74] [PROFILE] ::: lvl(2) lk_dtb_init takes 16 ms
+[74] [GPIO] Found /gpio@10005000at offset 7948
+[74] [GPIO] Found perperty at 0x480d71cc, len 4704
+[76] [LEDS]LK: leds_init: mt65xx_backlight_off 
+[76] [LEDS]LK: mt65xx_backlight_off 
+[77] [LEDS]LK:led[0] offset is 123364,mode is 0,data is 1 .
+[79] [LEDS]LK:led[1] offset is 123504,mode is 0,data is 1 .
+[80] [LEDS]LK:led[2] offset is 123644,mode is 3,data is 2 .
+[82] [LEDS]LK:led[3] offset is 123784,mode is 0,data is 1 .
+[84] [LEDS]LK:led[4] offset is 123936,mode is 0,data is 1 .
+[85] [LEDS]LK:led[5] offset is 124088,mode is 0,data is 1 .
+[87] [LEDS]LK:The backlight hw mode is BLS.
+[87] [LEDS]LK:led[6] offset is 124240,mode is 5,data is 1208054177 .
+[87] [LEDS]LK: lcd-backlight level is 0 
+[87] [LK_DDP/INFO]error:enable module clock unknow module 20 
+[87] [DISP][PWM] set reg[0x10000088] = 0x03000000
+[87] [DISP][PWM] set reg[0x10000084] = 0x00000000
+[87] [DISP][PWM] disp_pwm_init : CLK_CFG_4 0x30101 => 0x30101
+[87] [DISP][PWM] disp_pwm_init : PWM config data (0,0)
+[87] [DISP][PWM] set reg[0x1100e018] = 0x00000000
+[87] [DISP][PWM] set reg[0x1100e01c] = 0x000003ff
+[87] [DISP][PWM] disp_pwm_set_backlight(id = 0x1, level_1024 = 0)
+[87] [DISP][PWM] set reg[0x1100e00c] = 0x00000000
+[87] [DISP][PWM] set reg[0x1100e01c] = 0x000003ff
+[87] [DISP][PWM] set reg[0x1100e000] = 0x00000000
+[87] [DISP][PWM] set reg[0x1100e00c] = 0x00000001
+[87] [DISP][PWM] set reg[0x1100e00c] = 0x00000000
+[87] [DISP][PWM] reg[0x1100e000] = 0x00000000
+[87] [DISP][PWM] reg[0x1100e004] = 0x00000001
+[88] [DISP][PWM] reg[0x1100e008] = 0x00000000
+[88] [DISP][PWM] reg[0x1100e00c] = 0x00000000
+[88] [DISP][PWM] reg[0x1100e010] = 0x00000000
+[88] [DISP][PWM] reg[0x1100e014] = 0x00000000
+[88] [DISP][PWM] reg[0x1100e018] = 0x00000000
+[88] [DISP][PWM] reg[0x1100e01c] = 0x00000000
+[88] [DISP][PWM] reg[0x1100e020] = 0x00000000
+[88] [DISP][PWM] reg[0x1100e024] = 0x00000000
+[88] [DISP][PWM] reg[0x1100e028] = 0x00000000
+[88] [PROFILE] ::: lvl(2) led init takes 12 ms
+[88] [PROFILE] mmc read 32 blks in 0 ms: 8KB/s
+[89] [LK_ENV]ENV of area 0 initialize sucess
+[89] [PROFILE] mmc read 32 blks in 0 ms: 8KB/s
+[89] [LK_ENV]ENV SIG of area 1 is wrong
+[89] [LK_ENV]env area: 0
+[89] [LK_ENV]env:
+[89] [LK_ENV]off-mode-charge=1
+[89] [LK_ENV]md1_ccb_cap_gear=1
+[89] [LK_ENV]unlock_erase=pass
+[89] [LK_ENV]md1_ccb_gear_list=1(2,20);2(2,10);3(0,0);11(2,2)
+[89] [LK_ENV]env area: 1
+[89] [LK_ENV]no valid env
+[89] [PROFILE] ::: lvl(2) ENV init takes 1 ms
+[89] [DISP]func|disp_lcm_probe
+[89] [DISP]we will check lcm: ili9881h_hdp_dsi_vdo_tm_tm_x680
+[89] [DISP]func|_display_interface_path_init
+[89] [LK_DDP/ddp_manager]ddp manager init
+[89] [LK_DDP/ddp_manager]scenario primary_rdma0_disp acquire mutex 0 , left mutex 0xe!
+[89] [LK_DDP/ddp_manager]create handle 0x480be700 on scenario primary_rdma0_disp
+[89] [DISPCHECK]dpmgr create path SUCCESS(0x480be700)
+[89] [LK_DDP/ddp_manager]set dst module on scenario primary_rdma0_disp, module dsi0
+[90] [LK_DDP/ddp_path]ddp_set_dst_module, scenario=primary_rdma0_disp, dst_module=dsi0
+[90] [LK_DDP/ddp_path]dsi0 is already on path
+[90] [DISPCHECK]dpmgr set dst module FINISHED(dsi0)
+[90] [LK_DDP/ddp_manager]path set lcm drv handle 0x480be700
+[90] [LK_DDP/ddp_manager]dsi0 set lcm utils
+[90] [LK_DDP/ddp_manager]path init on scenario primary_rdma0_disp
+[90] [LK_DDP/ddp_path]ddp path top clock on
+[90] [LK_DDP/ddp_path]ddp CG0:df87ffff CG1:3ffff
+[90] [LK_DDP/ddp_path]ddp path m4u off
+[90] [LK_DDP/ddp_path]module rdma0 added to mutex 0
+[90] [LK_DDP/ddp_path]module disp_rsz0_virtual0 not added to mutex 0
+[90] [LK_DDP/ddp_path]module disp_rsz0_virtual1 not added to mutex 0
+[90] [LK_DDP/ddp_path]module pwm0 added to mutex 0
+[90] [LK_DDP/ddp_path]module dsi0 added to mutex 0
+[90] [LK_DDP/ddp_path]mutex 0 value=0x90200, sof=dsi0, eof=dsi0
+[90] [LK_DDP/ddp_path]path connect on scenario primary_rdma0_disp
+[90] [LK_DDP/ddp_path]connect_path: rdma0 to dsi0
+[90] [LK_DDP/ddp_path]connect out_s rdma0 to disp_rsz0_virtual0, value=0
+[90] [LK_DDP/ddp_path]connect out_s disp_rsz0_virtual1 to dsi0, value=0
+[90] [LK_DDP/ddp_path]connect in_s disp_rsz0_virtual0 to disp_rsz0_virtual1, value=0
+[90] [LK_DDP/ddp_path]connect in_s disp_rsz0_virtual1 to dsi0, value=0
+[90] [DISP]func|ddp_dsi_init
+[90] [DISPCHECK]dsi0 init finished
+[90] [LK_DDP/ddp_manager]path config ovl 0, rdma 0, wdma 0, dst 1 on handle 0x480be700 scenario primary_rdma0_disp 
+[91] [DISP]func|ddp_dsi_config
+[91] [DISPCHECK][DDPDSI] DSI Mode: BURST_VDO_MODE
+[91] [DISPCHECK][DDPDSI] LANE_NUM: 3,data_format:(0,2,0,0)
+[91] [DISPCHECK][DDPDSI] vact: 2, vbp: 16, vfp: 240, vact_line: 1640, hact: 2, hbp: 16, hfp: 12, hblank: 0
+[91] [DISPCHECK][DDPDSI] pll_select: 0, pll_div1: 0, pll_div2: 0, fbk_div: 0,fbk_sel: 0, rg_bir: 0
+[91] [DISPCHECK][DDPDSI] rg_bic: 0, rg_bp: 0, PLL_CLOCK: 366, dsi_clock: 0, ssc_range: 4,	ssc_disable: 1, compatibility_for_nvk: 0, cont_clock: 0
+[91] [DISPCHECK][DDPDSI] lcm_ext_te_enable: 0, noncont_clock: 0, noncont_clock_period: 0
+[91] [DISP]func|DSI_PHY_clk_setting
+[95] [DISP]func|DSI_PS_Control
+[95] [DISPCHECK][DISP] - LK - DSI_PHY_TIMCONFIG, pll=366, Cycle Time = 11(ns), Unit Interval = 2(ns). , lane# = 3
+[95] DISP/[DISP] - LK - DSI_PHY_TIMCONFIG, HS_TRAIL = 15, HS_ZERO = 14, HS_PRPR = 6, LPX = 7, TA_GET = 35, TA_SURE = 10, TA_GO = 28, CLK_TRAIL = 9, CLK_ZERO = 36, CLK_HS_PRPR = 5 
+[95] DISP/CLK_HS_POST=18,CLK_HS_EXIT=14,CLK_TRAIL=9
+[95] DSI_PHY_TIMCONFIG, 0x0f0e0607,0x0e230a1c,0x09240100,0x000e1205
+[95] [DISP]func|DSI_Config_VDO_Timing
+ocp2131_i2c_write_byte: i2c_write: addr:0x0, value:0x14 ret_code: 0
+ocp2131_i2c_write_byte: i2c_write: addr:0x1, value:0x14 ret_code: 0
+ocp2131_i2c_write_byte: i2c_write: addr:0x3, value:0x33 ret_code: 0
+ocp2131_i2c_write_byte: i2c_write: addr:0xff, value:0x80 ret_code: 0
+[120] [LK/LCM](lcm_compare_id) ili9881h_hdp_dsi_vdo_tm_tm_x680 lcm chip id adc raw data:1, lcm_vol:0
+[120] [DISP]func|_display_interface_path_deinit
+[120] [LK_DDP/ddp_manager]path deinit on scenario primary_rdma0_disp
+[120] [LK_DDP/ddp_path]mutex 0 clear
+[120] [LK_DDP/ddp_path]mutex 0 reset
+[120] [LK_DDP/ddp_path]path disconnect on scenario primary_rdma0_disp
+[120] [LK_DDP/ddp_path]disconnect_path: rdma0 to dsi0
+[120] [LK_DDP/ddp_manager]scenario primary_rdma0_disp deinit module  rdma0
+[120] [LK_DDP/RDMA]RDMA0Deinit
+[121] [LK_DDP/INFO]disable rdma0 clk, CG0 0xcf85ffff, CG1 0x3ffff[121] [LK_DDP/ddp_manager]scenario primary_rdma0_disp deinit module  dsi0
+[121] [DISPCHECK]dsi0 init finished
+[121] [LK_DDP/DSI]error:polling SLEEPIN_DONE 100
+[121] [LK_DDP/INFO]disable dsi0 clk, CG0 0xdf87ffff, CG1 0x3ffff[121] [LK_DDP/ddp_path]ddp path top clock off
+[121] [LK_DDP/INFO]disable smi_larb0 clk, CG0 0xdf97ffff, CG1 0x3ffff[121] [LK_DDP/INFO]disable sim_common clk, CG0 0xffffffff, CG1 0x3ffff[121] [LK_DDP/ddp_path]ddp CG0:ffffffff CG1:3ffff
+[121] [LK_DDP/ddp_manager]destroy path handle 0x480be700 on scenar
