@@ -47,8 +47,8 @@ Both links serve the same 2022 firmware, as different archives:
 
 | Source | Archive | Size (bytes) | Link |
 |---|---|---|---|
-| primary | `[Hovatek] Infinix Hot 9 Play (X680-H6116DE-QGo-OP-200521V290).7z` | 1,439,208,623 | <https://mega.nz/file/8hx1hDjJ#Rk5CWV3qX_gE_Ryb79hJsUjF4lvQeS2ggQJ38e7pXIo> |
-| mirror | `X680-H6116DE-QGo-OP-220822V461.zip` | 1,810,431,708 | <https://mega.nz/file/WLwBWCYC#t6Zya72cCKNZhgjK0YqAngeqKL65S-ZuX7fZo0srK_Q> |
+| primary | `X680-H6116DE-QGo-OP-220822V461.zip` | 1,810,431,708 | <https://mega.nz/file/WLwBWCYC#t6Zya72cCKNZhgjK0YqAngeqKL65S-ZuX7fZo0srK_Q> |
+| mirror | Empty for now |
 
 Both extract to `firmware/X680-H6116DE-QGo-OP-220822V461/` (`boot.img`,
 `recovery.img`, `vbmeta.img`, `super.img`, `MT6761_Android_scatter.txt`, …).
