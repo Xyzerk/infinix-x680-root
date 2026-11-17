@@ -3,9 +3,8 @@
 
 Two public Mega links are known (same firmware, different archives):
 
-  primary  X680-H6116DE-QGo-OP-220822V461.7z   (Hovatek pack, 1.44 GB)
-  mirror   X680-H6116DE-QGo-OP-220822V461.zip  (1.81 GB)
-
+  primary  X680-H6116DE-QGo-OP-220822V461.zip  (1.81 GB)
+  mirror   
 Both contain the 2022 firmware tree (boot.img, recovery.img, vbmeta.img,
 super.img, MT6761_Android_scatter.txt, ...).  `--source auto` (default) tries
 the primary link and falls back to the mirror.
@@ -34,8 +33,8 @@ def ipv4_only(*a, **k):
 socket.getaddrinfo = ipv4_only
 
 LINKS = {
-    "primary": "https://mega.nz/file/8hx1hDjJ#Rk5CWV3qX_gE_Ryb79hJsUjF4lvQeS2ggQJ38e7pXIo",
-    "mirror": "https://mega.nz/file/WLwBWCYC#t6Zya72cCKNZhgjK0YqAngeqKL65S-ZuX7fZo0srK_Q",
+    "primary": "https://mega.nz/file/WLwBWCYC#t6Zya72cCKNZhgjK0YqAngeqKL65S-ZuX7fZo0srK_Q",
+    "mirror": "",
 }
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
