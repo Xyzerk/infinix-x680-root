@@ -22,6 +22,8 @@ import os
 import socket
 import sys
 
+from mega_compat import ensure_asyncio_coroutine
+
 # Force IPv4: mega.py does not fall back when AAAA lookups hang.
 _orig = socket.getaddrinfo
 
@@ -78,6 +80,7 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.dest, exist_ok=True)
 
+    ensure_asyncio_coroutine()
     try:
         from mega import Mega
     except ImportError:
